@@ -1,5 +1,6 @@
 {{- range $key, $name := dict "config" "config" "library" "library" "processedBooks" "processed-books" "ingest" "ingest" }}
 {{- $volume := index $.Values.persistence $key }}
+{{- if not (and (eq $key "processedBooks") $volume.existingClaim) }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -16,4 +17,5 @@ spec:
   resources:
     requests:
       storage: {{ $volume.size }}
+{{- end }}
 {{- end }}

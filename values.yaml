@@ -41,10 +41,21 @@ persistence:
   processedBooks:
     size: 10Gi
     storageClassName: ""
+    existingClaim: ""
+    subPath: ""
   # Books dropped here are imported into the library, then deleted.
   ingest:
     size: 1Gi
     storageClassName: ""
+  # Empty keeps the book files in the library claim.
+  books:
+    existingClaim: ""
+
+restart:
+  schedule: ""
+  image:
+    repository: registry.k8s.io/kubectl
+    tag: v1.37.2
 
 affinity: {}
 

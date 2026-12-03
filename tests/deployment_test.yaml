@@ -160,6 +160,102 @@ tests:
           path: spec.template.spec.initContainers[1].name
           value: admin-password
 
+  - it: keeps the books in the library claim unless a books claim is given
+    asserts:
+      - notExists:
+          path: spec.template.spec.initContainers
+      - lengthEqual:
+          path: spec.template.spec.volumes
+          count: 4
+
+  - it: mounts the books claim at /books
+    set:
+      persistence.books.existingClaim: shared-books
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: books
+            mountPath: /books
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: books
+            persistentVolumeClaim:
+              claimName: shared-books
+
+  - it: turns on separate book files in app.db before CWA starts
+    set:
+      persistence.books.existingClaim: shared-books
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: separate-books
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: crocodilestick/calibre-web-automated:v4.0.8
+      - matchRegex:
+          path: spec.template.spec.initContainers[0].command[2]
+          pattern: "config_calibre_split = 1, config_calibre_split_dir = '/books'"
+      - equal:
+          path: spec.template.spec.initContainers[0].volumeMounts
+          value:
+            - name: config
+              mountPath: /config
+
+  - it: copies the library database next to the books after separating them
+    set:
+      persistence.books.existingClaim: shared-books
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[1].name
+          value: copy-metadata
+      - matchRegex:
+          path: spec.template.spec.initContainers[1].command[2]
+          pattern: "\\.backup"
+      - equal:
+          path: spec.template.spec.initContainers[1].volumeMounts
+          value:
+            - name: library
+              mountPath: /calibre-library
+            - name: books
+              mountPath: /books
+
+  - it: runs the books init containers after the password one
+    set:
+      settings:
+        koreader_sync_enabled: true
+      adminPassword.existingSecret: calibre-admin
+      persistence.books.existingClaim: shared-books
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[1].name
+          value: admin-password
+      - equal:
+          path: spec.template.spec.initContainers[2].name
+          value: separate-books
+      - equal:
+          path: spec.template.spec.initContainers[3].name
+          value: copy-metadata
+
+  - it: mounts an existing processed books claim, with its subPath when given
+    set:
+      persistence.processedBooks.existingClaim: shared-processed
+      persistence.processedBooks.subPath: cwa
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: processed-books
+            mountPath: /config/processed_books
+            subPath: cwa
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: processed-books
+            persistentVolumeClaim:
+              claimName: shared-processed
+
   - it: sets affinity only when given
     asserts:
       - notExists:

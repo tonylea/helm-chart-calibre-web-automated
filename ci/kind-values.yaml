@@ -2,3 +2,6 @@
 settings:
   koreader_sync_enabled: true
   cwa_update_notifications: false
+
+restart:
+  schedule: "0 4 * * *"

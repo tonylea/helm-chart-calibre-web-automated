@@ -36,6 +36,12 @@ CWA logs to stdout and exposes no Prometheus metrics, so the chart has no `Servi
 | `persistence.library` | `size: 10Gi`, the cluster's default class |
 | `persistence.processedBooks` | `size: 10Gi`, the cluster's default class |
 | `persistence.ingest` | `size: 1Gi`, the cluster's default class |
+| `persistence.processedBooks.existingClaim` | none |
+| `persistence.processedBooks.subPath` | none |
+| `persistence.books.existingClaim` | none |
+| `restart.schedule` | none; never restarts |
+| `restart.image.repository` | `registry.k8s.io/kubectl` |
+| `restart.image.tag` | `v1.37.2` |
 | `affinity` | none |
 | `httpRoute.enabled` | `false` |
 | `httpRoute.parentRefs` | none; required when enabled |
@@ -50,6 +56,9 @@ A setting given here is reset to its value at every start, so a change made to i
 Without `adminPassword.existingSecret`, passwords are left to the web UI, and a new install's login is `admin` with `admin123`.
 With it, the password of `adminPassword.username` is set from the Secret's `adminPassword.key` at every start, so a change made in the web UI lasts only until the next restart.
 The user must already exist; CWA creates `admin` on a first start.
+
+With `persistence.books.existingClaim` on a network share, leave `networkShareMode` `false`: the databases aren't on the share.
+CWA 4.0.8 then can't sync a new book's KOReader progress until it restarts, so set `restart.schedule` too.
 
 ## Requirements
 
