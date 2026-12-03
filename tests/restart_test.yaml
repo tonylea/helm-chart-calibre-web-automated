@@ -1,0 +1,72 @@
+suite: Restart
+release:
+  name: calibre-web-automated
+templates:
+  - templates/restart.yaml
+tests:
+  - it: renders nothing without a schedule
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: restarts the Deployment on the schedule, in the timezone
+    set:
+      restart.schedule: "0 4 * * *"
+      timezone: Europe/London
+    documentSelector:
+      path: kind
+      value: CronJob
+    asserts:
+      - equal:
+          path: spec.schedule
+          value: "0 4 * * *"
+      - equal:
+          path: spec.timeZone
+          value: Europe/London
+      - equal:
+          path: spec.concurrencyPolicy
+          value: Forbid
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.serviceAccountName
+          value: calibre-web-automated-restart
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].image
+          value: registry.k8s.io/kubectl:v1.37.2
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          value: [rollout, restart, deployment/calibre-web-automated]
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+
+  - it: limits its Role to get and patch on the one Deployment
+    set:
+      restart.schedule: "0 4 * * *"
+    documentSelector:
+      path: kind
+      value: Role
+    asserts:
+      - equal:
+          path: rules
+          value:
+            - apiGroups: [apps]
+              resources: [deployments]
+              resourceNames: [calibre-web-automated]
+              verbs: [get, patch]
+
+  - it: binds the Role to its own ServiceAccount
+    set:
+      restart.schedule: "0 4 * * *"
+    documentSelector:
+      path: kind
+      value: RoleBinding
+    asserts:
+      - equal:
+          path: roleRef.name
+          value: calibre-web-automated-restart
+      - equal:
+          path: subjects[0].name
+          value: calibre-web-automated-restart

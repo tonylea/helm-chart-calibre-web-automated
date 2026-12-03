@@ -25,6 +25,7 @@
     "httproute",
     "koreader",
     "kubeconform",
+    "kubectl",
     "lsiopy",
     "nindent",
     "PGID",
