@@ -41,22 +41,16 @@ persistence:
   processedBooks:
     size: 10Gi
     storageClassName: ""
-    # An existing claim to use instead of creating one, which makes size and storageClassName not apply.
     existingClaim: ""
-    # A folder in that claim to mount instead of its root.
     subPath: ""
   # Books dropped here are imported into the library, then deleted.
   ingest:
     size: 1Gi
     storageClassName: ""
-  # An existing claim to keep the book files on, mounted at /books, while the databases stay on the claims above.
-  # Calibre-Web's "Separate Book Files from Library" is turned on for it, and metadata.db is copied into it at every start.
   # Empty keeps the book files in the library claim.
   books:
     existingClaim: ""
 
-# A CronJob that restarts the Deployment on a schedule, in cron syntax and the timezone above. Empty never restarts.
-# With the books kept apart from metadata.db, CWA 4.0.8 can't save a newly imported book's KOReader checksum, and fills in the missing ones when it starts.
 restart:
   schedule: ""
   image:

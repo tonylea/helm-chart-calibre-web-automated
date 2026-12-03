@@ -3,6 +3,5 @@ settings:
   koreader_sync_enabled: true
   cwa_update_notifications: false
 
-# Installs the restart CronJob and its RBAC.
 restart:
   schedule: "0 4 * * *"

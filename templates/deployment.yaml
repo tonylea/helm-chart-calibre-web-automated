@@ -71,7 +71,6 @@ spec:
       {{- end }}
       {{- end }}
       {{- if .Values.persistence.books.existingClaim }}
-        # app.db is the shipped empty one on a first start, which already has the settings row and the admin user.
         - name: separate-books
           image: {{ include "calibre-web-automated.image" . | quote }}
           command:
@@ -83,7 +82,6 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-        # Failures are logged and skipped so a bad copy never keeps CWA from starting.
         # An empty books table is a newly created library, which must not replace a good copy.
         - name: copy-metadata
           image: {{ include "calibre-web-automated.image" . | quote }}
