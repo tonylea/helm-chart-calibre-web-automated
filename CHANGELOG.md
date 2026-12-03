@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/tonylea/helm-chart-calibre-web-automated/compare/v1.1.0...v1.2.0) (2026-12-03)
+
+### Features
+
+* keep book files and processed books on existing claims ([4a110e6](https://github.com/tonylea/helm-chart-calibre-web-automated/commit/4a110e6ab7afe8f286cd02a563efac0ee7196754))
+
+### Documentation
+
+* cut comments and README text that repeat the chart ([42b85d3](https://github.com/tonylea/helm-chart-calibre-web-automated/commit/42b85d3e55d203cb450f883ce4373eec0e56821b))
+
 ## [1.1.0](https://github.com/tonylea/helm-chart-calibre-web-automated/compare/v1.0.0...v1.1.0) (2026-11-14)
 
 ### Features
